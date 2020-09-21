@@ -28,13 +28,13 @@ TUNA 收到了许多来信，咨询关于如何搭建一套软件镜像仓库，
 对镜像的最直观投入是存储和网络，因为镜像站属于重IO业务(disk & network)，通常建议使用实体物理机来承载，以免在虚拟化平台上对其他业务造成影响。
 * 存储容量可以参考 TUNA 镜像站[同步状态页](https://mirrors.tuna.tsinghua.edu.cn/status/#syncing-status)给出的各个镜像的大小；
 * 网络接入建议将服务器放在尽量靠近流量主干的位置，或根据具体网络情况和使用需求评估适宜的位置；
-* 为镜像服务器配置适宜的内存，具体可配置量需要根据投入大小决定；一个不精确的估算建议：为每TB镜像数据配置至少1GB内存，并额外配置若干内存用于数据同步等任务。
+* 为镜像服务器配置适宜的内存，建议采用 ECC 内存，具体容量根据投入大小决定；一个不精确的估算建议：为每TB镜像数据配置至少1GB内存，并额外配置若干内存用于数据同步等任务。
 
 ### 数据同步管理
 
 镜像站需要通过从外部进行数据同步来保持更新，因此如何管理和调度这些任务也成为了一个问题：
 * 当镜像数量较少时，可使用 [cron](https://debian-handbook.info/browse/zh-CN/stable/sect.task-scheduling-cron-atd.html) 或 [systemd timers](https://wiki.archlinux.org/index.php/Systemd_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87)/Timers_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87)) 的简单方式管理，易于理解和维护
-* 镜像数量较多时，需要使用更复杂的调度器，如 [tunasync](https://github.com/tuna/tunasync)
+* 镜像数量较多时，需要使用更复杂的调度器，如 [tunasync](https://github.com/tuna/tunasync/blob/master/docs/zh_CN/get_started.md)
 
 有几种明确 **不建议** 的做法：
 * 将许多同步任务定时到同时启动，或安排在非常相近的时刻；这会导致上游和本地服务器均出现 io 瓶颈，显著降低同步效率和成功率；
@@ -51,10 +51,24 @@ TUNA 收到了许多来信，咨询关于如何搭建一套软件镜像仓库，
 * 目录索引美化的 [ngx-fancyindex](https://github.com/aperezdc/ngx-fancyindex)
 
 此外，还有镜像的使用帮助，可以参考：
-* TUNA 镜像的使用帮助：https://github.com/tuna/mirror-web/tree/master/help/_posts
-* USTC 镜像的使用帮助：https://github.com/ustclug/mirrorhelp
+* TUNA 的使用帮助：https://github.com/tuna/mirror-web/tree/master/help/_posts
+* USTCLUG 的使用帮助：https://github.com/ustclug/mirrorhelp
 
 ## 进阶话题
 
 ### 如何选择存储方案
+
+根据不同的需求规模和财务预算，可使用的存储方案一般有以下几个：
+* RAID 卡 + 7.2K 硬盘 (+ SSD 缓存)
+* 磁盘阵列 FC HBA 连接
+* [ZFS](https://wiki.debian.org/ZFS) 方案
+* 云计算方案([OpenTUNA](https://github.com/tuna/opentuna))
+
+此外的一些注意事项：
+1. IOPS：HTTP 类型的服务对 IOPS 需求一般，RSYNC 则需要视情况配置 SSD；
+2. 硬盘：7.2K 硬盘总体较为均衡，不建议使用 10K 甚至 15K 盘作为镜像站存储；
+3. RAID 卡：盘的数量较大或总体性能较高时，RAID 卡性能（IOPS、Cache 等）有可能成为瓶颈；
+4. ZFS：软件方案支持的功能更加丰富，目前 TUNA 和 USTC 镜像均有部分业务使用，但其也存在一些性能和维护问题，选择时需综合考虑；
+5. RAID 级别：RAID 50/60 或 RAID-Z/Z2 可较好地提升可用空间，并保持一定冗余度，但也会对性能带来负面影响。
+
 ### 无法直连网络如何更新镜像

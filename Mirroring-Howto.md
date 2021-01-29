@@ -53,7 +53,7 @@ TUNA 收到了许多来信，咨询关于如何搭建一套软件镜像仓库，
 
 如果希望用户界面更加友好，可以在主页前端、目录索引等功能上进行界面改进，可以参考如下几个项目：
 * TUNA 镜像的前端页面：https://github.com/tuna/mirror-web
-* USTCLUG 的镜像前端页面：https://github.com/ustclug/website
+* USTCLUG 的镜像前端页面：https://git.lug.ustc.edu.cn/mirrors/mirrors-index
 * 目录索引美化的 [ngx-fancyindex](https://github.com/aperezdc/ngx-fancyindex)
 
 此外，还有镜像的使用帮助，可以参考：
